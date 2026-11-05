@@ -165,9 +165,6 @@ For `CRP`, the client must create a pickup and delivery order using using `addmu
 | **Manifest Cancelled** | Warehouse transfer manifest cancelled. |
 | **Cancelled** | Order cancelled due to general reasons. |
 | **Returned to vendor** | Cancelled with RTV reason. |
-| **Lost From Operations (CC019)** | Order lost from operations. |
-| **Lost Damage (CC020)** | Order lost or damaged. |
-| **RTV Fees Collected** | Return-to-vendor fees collected. |
 
 ## Cancel Reasons
 
