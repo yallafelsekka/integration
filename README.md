@@ -9,6 +9,8 @@
 - [Grocery Order Statuses](#grocery-order-statuses)
 - [E-Commerce Order Statuses](#e-commerce-order-statuses)
 - [Cancel Reasons](#cancel-reasons)
+- [List Cities and Districts](#list-cities-and-districts-orderslocations)
+- [Shipment Handling](#shipment-handling)
 - [Add New Order](#add-new-order-ordersaddorder)
 - [Add Multiple Orders](#add-multiple-orders-ordersaddmultipleorders)
 - [V2-Add Multiple Orders](#v2-add-multiple-orders-ordersv2addmultipleorders)
@@ -202,6 +204,102 @@ For `CRP`, the client must create a pickup and delivery order using using `addmu
 
 ---
 
+## List Cities and Districts [/orders/locations]
+
+### /orders/locations [POST]
+
+Retrieve the cities and districts that YFS accepts when you create an order with a `city`. This endpoint is available on [Production](#production) at `https://app.yfsdelivery.com/api/orders/locations`.
+
+| Field Name | Value | Required | Description |
+|------------|-------|----------|-------------|
+| api_token | `Hashed Key From YFS` | Required | API access token provided by YFS. |
+
+**Request (application/json)**
+
+```json
+{
+  "api_token": "YOUR_API_TOKEN"
+}
+```
+
+**Response 200 (application/json)**
+
+This example shows the English and Arabic entries for Cairo with a subset of its districts.
+
+```json
+{
+  "status": "success",
+  "data": [
+    {
+      "city_id": "FceDyHXwpSYYF9zGW",
+      "city": "Cairo",
+      "districts": ["15 May", "Abdeen", "Agouza", "ElMaadi", "Nasr City", "New Cairo"]
+    },
+    {
+      "city_id": "FceDyHXwpSYYF9zGW",
+      "city": "القاهره",
+      "districts": ["١٥ مايو", "المعادي", "مدينه نصر"]
+    }
+  ]
+}
+```
+
+| Field Name | Value | Description |
+|------------|-------|-------------|
+| `status` | String | `success` |
+| `data` | Array | Two entries per city, one in English and one in Arabic. |
+| `data[].city_id` | String | Stable city identifier shared by both language entries and retained if the city name is corrected. |
+| `data[].city` | String | City name to use in an order request. |
+| `data[].districts` | Array of strings | District names for this entry. Use a district from the same entry as the city name. |
+
+Cache the list and refresh it periodically, for example once a day. Keep `city_id` in your local mapping so you can refresh a city name if YFS corrects it. Send the city name in the order request.
+
+### City and district validation
+
+The optional `city` field is available on [Add New Order](#add-new-order-ordersaddorder), [Add Multiple Orders](#add-multiple-orders-ordersaddmultipleorders), and [V2-Add Multiple Orders](#v2-add-multiple-orders-ordersv2addmultipleorders). Send it beside `district` in each applicable order object.
+
+- When you send a non-empty `city`, choose the city and district from the same entry returned by `/orders/locations`. YFS ignores letter case and extra spaces when matching and saves the names using YFS spelling. Use the spelling from the lookup, including for Arabic names.
+- When `city` is omitted, empty, or `null`, `district` remains required and accepts free text.
+- YFS validates each order separately. A batch can include orders with and without `city`. For a CRP, each pickup and delivery object can have its own city and district.
+
+### Location and order validation errors
+
+| HTTP Status | Response | Cause |
+|-------------|----------|-------|
+| `400` | `{"status": "fail", "msg": "Unknown city \"Kairo\". Use /api/orders/locations for the allowed cities and districts."}` | The city is unknown. |
+| `400` | `{"status": "fail", "msg": "Unknown district \"Nasr City\" for city \"Giza\". Use /api/orders/locations for the allowed cities and districts."}` | The district is missing or does not belong to the supplied city. |
+| `401` | `{"code": 401, "message": "Unauthorized."}` | The API token is missing or invalid. |
+
+A city or district validation error rejects the entire request, so zero orders are created even when only one order in a batch fails validation. Correct the city or district and retry with the same `orderid` for each order.
+
+---
+
+## Shipment Handling
+
+Use the optional `fragile` and `allow_to_open` fields when creating an order. Place them in the order object alongside fields such as `number_of_parcels`.
+
+| Field | When set to `true` |
+|-------|--------------------|
+| `fragile` | Marks the shipment as requiring fragile handling. |
+| `allow_to_open` | Allows the recipient to open the package at delivery. |
+
+Use JSON `true` or `false`. The API also accepts `1` and `0`, or the strings `"true"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"y"`, and `"n"`, ignoring case and surrounding spaces. Omit a field or send `null` to leave it unset. An empty or whitespace-only string also leaves it unset.
+
+For CRP, each flag applies to both the pickup and delivery. Supply a flag on either leg or use the same value on both legs.
+
+An invalid flag value rejects the create request with HTTP `400`. The error message names the field.
+
+```json
+{
+  "status": "fail",
+  "msg": "fragile must be true or false."
+}
+```
+
+Set these flags when creating the order. The order details returned by `/orders/orderdetails`, `/orders/orderdetails_by_ids`, and `/orders/list` include them as `true`, `false`, or `null`.
+
+---
+
 ## Add New Order [/orders/addorder]
 
 ### /orders/addorder [POST]
@@ -229,9 +327,12 @@ For `CRP`, the client must create a pickup and delivery order using using `addmu
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. See [Shipment Handling](#shipment-handling). |
+| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. See [Shipment Handling](#shipment-handling). |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
-| district | `Text` | Required | District of the customer |
+| city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
+| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
@@ -264,9 +365,12 @@ For `CRP`, the client must create a pickup and delivery order using using `addmu
     "currency_code":"EGP",
     "require_refrigerator": 0,
     "number_of_parcels": 5,
+    "fragile": true,
+    "allow_to_open": false,
     "building_no":"57",
     "street_address":"250, Degla",
-    "district":"Degla",
+    "city": "Cairo",
+    "district": "ElMaadi",
     "landmark":"Behind Grand mall",
     "area":"Maadi",
     "notes":"Next to Alwaffa bank",
@@ -291,6 +395,8 @@ For `CRP`, the client must create a pickup and delivery order using using `addmu
 
 This API is used to create multiple pickup and delivery tasks at once.
 
+Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `data[]`.
+
 ### /orders/addmultipleorders [POST]
 
 | Field Name | Value | Required | Description |
@@ -314,9 +420,12 @@ This API is used to create multiple pickup and delivery tasks at once.
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. See [Shipment Handling](#shipment-handling). |
+| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. See [Shipment Handling](#shipment-handling). |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
-| district | `Text` | Required | District of the customer |
+| city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
+| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
@@ -381,7 +490,10 @@ This API is used to create multiple pickup and delivery tasks at once.
                     "number_of_parcels": 5,
                     "building_no":"8",
                     "street_address":"170, New Cairo",
+                    "city": "Cairo",
                     "district":"New Cairo",
+                    "fragile": false,
+                    "allow_to_open": true,
                     "landmark":"Mountain View Roundabout",
                     "area":"New Cairo",
                     "notes":"Near El Teseaan Street",
@@ -421,6 +533,8 @@ This API is used to create multiple pickup and delivery tasks at once.
 
 This API is used to create multiple service_type orders at once.
 
+Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[].data` for Delivery and Exchange, or inside the pickup and delivery objects at `orders[].data[]` for CRP.
+
 ### /orders/v2/addmultipleorders [POST]
 
 | Field Name | Value | Required | Description |
@@ -444,9 +558,12 @@ This API is used to create multiple service_type orders at once.
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. See [Shipment Handling](#shipment-handling). |
+| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. See [Shipment Handling](#shipment-handling). |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
-| district | `Text` | Required | District of the customer |
+| city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
+| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
@@ -482,8 +599,11 @@ This API is used to create multiple service_type orders at once.
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "fragile": true,
+        "allow_to_open": false,
         "building_no": "8",
         "street_address": "170, New Cairo",
+        "city": "Cairo",
         "district": "New Cairo",
         "landmark": "Mountain View Roundabout",
         "area": "New Cairo",
@@ -545,7 +665,10 @@ This API is used to create multiple service_type orders at once.
           "number_of_parcels": 5,
           "building_no": "57",
           "street_address": "250, Degla",
-          "district": "Degla",
+          "city": "Cairo",
+          "district": "ElMaadi",
+          "fragile": true,
+          "allow_to_open": false,
           "landmark": "Behind Grand mall",
           "area": "Maadi",
           "notes": "Next to Alwaffa bank",
@@ -572,6 +695,7 @@ This API is used to create multiple service_type orders at once.
           "number_of_parcels": 5,
           "building_no": "8",
           "street_address": "170, New Cairo",
+          "city": "Cairo",
           "district": "New Cairo",
           "landmark": "Mountain View Roundabout",
           "area": "New Cairo",
@@ -628,6 +752,8 @@ This API is used to create multiple service_type orders at once.
 
 Update order details.<br/>
 <b>Note:</b> Only delivery service_type orders are allowed to be updated.
+
+The order retains the `city`, `fragile`, and `allow_to_open` values set at creation. This endpoint ignores those fields in the request.
 
 | Field Name | Value | Required | Description |
 |------------|-------|----------|-------------|
@@ -804,6 +930,8 @@ Retrive the order details using the Order ID.
             "currency_code":"EGP",
             "require_refrigerator": 0,
             "number_of_parcels": 5,
+            "fragile": true,
+            "allow_to_open": false,
             "building_no":"57",
             "street_address":"250, Degla",
             "district":"Degla",
