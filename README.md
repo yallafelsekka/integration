@@ -302,8 +302,8 @@ A city or district validation error rejects the entire request, so zero orders a
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
-| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. |
-| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. |
+| fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
+| allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
@@ -316,10 +316,6 @@ A city or district validation error rejects the entire request, so zero orders a
 | agent_mobile | `Text` | Optional | Agent (Captain) Mobile Number, If no Agent Id sent then will use the phone number to search for the agent and assign the task to them |
 | shop_key | `Text` | Optional | Unique Shop Identifier from the customer side. If an account has more than one shop sending orders, then this key will be used to identify which shop created that order |
 | instant_delivery | `Boolean` | Optional | If the shipment requires instant delivery, Default false |
-
-Use JSON `true` or `false` for `fragile` and `allow_to_open`. The API also accepts `1` and `0`, or the strings `"true"`, `"false"`, `"1"`, `"0"`, `"yes"`, `"no"`, `"y"`, and `"n"`, ignoring case and surrounding spaces. Omit a field or send `null` to leave it unset. An empty or whitespace-only string also leaves it unset.
-
-An invalid flag value rejects the create request with HTTP `400` and a field-specific error such as `{"status": "fail", "msg": "fragile must be true or false."}`.
 
 **Request (application/json)**
 
@@ -399,8 +395,8 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
-| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. |
-| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. |
+| fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
+| allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
@@ -537,8 +533,8 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
-| fragile | `Boolean`, `0` or `1` | Optional | Marks the shipment as requiring fragile handling. |
-| allow_to_open | `Boolean`, `0` or `1` | Optional | Allows the recipient to open the package at delivery. |
+| fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
+| allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
