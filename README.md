@@ -259,8 +259,8 @@ Cache the list and refresh it periodically, for example once a day. Keep `city_i
 
 The optional `city` field is available on [Add New Order](#add-new-order-ordersaddorder), [Add Multiple Orders](#add-multiple-orders-ordersaddmultipleorders), and [V2-Add Multiple Orders](#v2-add-multiple-orders-ordersv2addmultipleorders). Send it beside `district` in each applicable order object.
 
-- When you send a non-empty `city`, choose the city and district from the same entry returned by `/orders/locations`. YFS ignores letter case and extra spaces when matching and saves the names using YFS spelling. Use the spelling from the lookup, including for Arabic names.
-- When `city` is omitted, empty, or `null`, `district` remains required and accepts free text.
+- When you send a nonblank `city`, `district` is required. Choose both values from the same entry returned by `/orders/locations`. YFS ignores letter case and extra spaces when matching and saves the names using YFS spelling. Use the spelling from the lookup, including for Arabic names.
+- When `city` is omitted, blank, or `null`, `district` is optional and accepts free text.
 - YFS validates each order separately. A batch can include orders with and without `city`. For a CRP, each pickup and delivery object can have its own city and district.
 
 ### Location and order validation errors
@@ -307,7 +307,7 @@ A city or district validation error rejects the entire request, so zero orders a
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
-| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
+| district | `Text` | Required with a nonblank `city` | Use a district from the city's location entry. When `city` is omitted, blank, or `null`, `district` is optional and accepts free text. |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
@@ -400,7 +400,7 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
-| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
+| district | `Text` | Required with a nonblank `city` | Use a district from the city's location entry. When `city` is omitted, blank, or `null`, `district` is optional and accepts free text. |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
@@ -538,7 +538,7 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | city | `Text` | Optional | Customer city name from [`/orders/locations`](#list-cities-and-districts-orderslocations). |
-| district | `Text` | Required | Customer district. When a non-empty `city` is supplied, use a district from the same location entry. See [City and district validation](#city-and-district-validation). |
+| district | `Text` | Required with a nonblank `city` | Use a district from the city's location entry. When `city` is omitted, blank, or `null`, `district` is optional and accepts free text. |
 | landmark | `Text` | Optional | Any landmark near the customer address to help the agent reach the address easily. |
 | area | `Text` | Optional | Area of the customer address |
 | notes | `Text` | Optional | Special notes and remarks for the order |
