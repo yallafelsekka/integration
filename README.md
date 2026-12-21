@@ -317,7 +317,7 @@ A city or district validation error rejects the entire request, so zero orders a
 | shop_key | `Text` | Optional | Unique Shop Identifier from the customer side. If an account has more than one shop sending orders, then this key will be used to identify which shop created that order |
 | instant_delivery | `Boolean` | Optional | If the shipment requires instant delivery, Default false |
 
-**Request with city and district (application/json)**
+**Request (application/json)**
 
 ```js
 {
@@ -351,23 +351,6 @@ A city or district validation error rejects the entire request, so zero orders a
     "notes":"Next to Alwaffa bank",
     "shop_key":"PX-172",
     "instant_delivery": false
-}
-```
-
-**Request without city or district (application/json)**
-
-```json
-{
-  "api_token": "YOUR_API_TOKEN",
-  "service_type": 1,
-  "order_date": "2026-12-21 15:24:36",
-  "order_type": 1,
-  "eng_name": "Test Order 2",
-  "mobile": "01011111111",
-  "phone": "",
-  "total_amount": "0",
-  "number_of_parcels": "1",
-  "street_address": "الازاريطه شارع علي الخشخاني شارع طاغور"
 }
 ```
 
