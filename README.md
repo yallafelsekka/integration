@@ -992,23 +992,12 @@ Retrive the orders details using the Order ID List.
 }
 ```
 
-**Response 200 (application/json, excerpt)**
+**Response 201 (application/json)**
 
 ```js
 {
     "status": "success",
-    "data": [
-        {
-            "id": 23454,
-            "order_size": "medium",
-            "dimensions": { "length_cm": 40, "width_cm": 30, "height_cm": 20 }
-        },
-        {
-            "id": 23455,
-            "order_size": null,
-            "dimensions": null
-        }
-    ]
+    "data": {<Array of order details>}
 }
 ```
 
@@ -1133,22 +1122,11 @@ Retrive a list of all orders for a specified company using the authentication ke
 }
 ```
 
-**Response 200 (application/json, excerpt)**
+**Response 201 (application/json)**
 
 ```js
 {
     "status": "success",
-    "data": [
-        {
-            "id": 23454,
-            "order_size": "medium",
-            "dimensions": { "length_cm": 40, "width_cm": 30, "height_cm": 20 }
-        },
-        {
-            "id": 23455,
-            "order_size": null,
-            "dimensions": null
-        }
-    ]
+    "data": {<Array of order details>}
 }
 ```
