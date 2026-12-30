@@ -10,6 +10,7 @@
 - [E-Commerce Order Statuses](#e-commerce-order-statuses)
 - [Cancel Reasons](#cancel-reasons)
 - [List Cities and Districts](#list-cities-and-districts-orderslocations)
+- [Order size and dimensions](#order-size-and-dimensions)
 - [Add New Order](#add-new-order-ordersaddorder)
 - [Add Multiple Orders](#add-multiple-orders-ordersaddmultipleorders)
 - [V2-Add Multiple Orders](#v2-add-multiple-orders-ordersv2addmultipleorders)
@@ -58,6 +59,8 @@ For `Exchange`, the client must create a delivery order using using `/addorder` 
 For `CRP`, the client must create a pickup and delivery order using using `addmultipleorders` API.
 
 For CRP, `fragile` and `allow_to_open` each apply to both the pickup and delivery. Supply a flag on either leg or use the same value on both legs.
+
+The pickup and delivery share the same [order size and dimensions](#order-size-and-dimensions).
 
 #### CRP Example
 ```js
@@ -275,6 +278,41 @@ A city or district validation error rejects the entire request, so zero orders a
 
 ---
 
+## Order size and dimensions
+
+When creating an order, send **one** of the following fields or omit both if the package size is unknown. Leave the unused field out of the request.
+
+| When to use it | Request fields (JSON excerpts) |
+|---|---|
+| Use a size configured for your YFS account | `{"order_size": "medium"}` |
+| Provide exact measurements in centimeters | `{"dimensions": {"length_cm": 40, "width_cm": 30, "height_cm": 20}}` |
+| Provide the same measurements as a string | `{"dimensions": "40*30*20"}` |
+
+For **`order_size`**, choose `small`, `medium`, or `large`. YFS uses the measurements configured for that size on the account handling the order. If the account has no measurements for your chosen size, send `dimensions` instead.
+
+For **`dimensions`**, provide all three measurements in centimeters. Each value must be greater than `0` and at most `9999`. Decimals are allowed. In a string, give the values in **length × width × height** order and separate them with `*`, `x`, `X`, or `×`. For example, `"40.5 x 30 x 20"` is valid. Omit unit labels such as `cm` from the value.
+
+### Where to put the fields
+
+| Endpoint | Location in the request |
+|---|---|
+| [Add New Order](#add-new-order-ordersaddorder) | In the request body, alongside `number_of_parcels`. |
+| [Add Multiple Orders](#add-multiple-orders-ordersaddmultipleorders) | In each applicable object in `data[]`. Each order can use a different format. |
+| [V2-Add Multiple Orders](#v2-add-multiple-orders-ordersv2addmultipleorders) | In `orders[].data` for Delivery or Exchange. For CRP, use the order objects in `orders[].data[]`. |
+| [Update Order](#update-order-ordersupdateorder) | In the request body, alongside `id`. To keep existing measurements, resend the size or dimensions. |
+
+For a CRP, the pickup and delivery share the same measurements. Specify the size or dimensions on one leg, or repeat the same field and value on both legs.
+
+### Package validation errors
+
+| HTTP status | Example `msg` | How to correct the request |
+|---|---|---|
+| `400` | `order_size must be small, medium, or large.` | Use a supported size or provide exact measurements. |
+| `400` | `Dimensions are not configured for order size medium on this account.` | Contact the YFS team and provide the length, width, and height in centimeters for each size (`small`, `medium`, and `large`). The YFS team will configure these sizes for your account. |
+| `400` | `dimensions must use X*Y*Z in cm, with each value no greater than 9999.` | Check all three values and the field names or separators. |
+
+---
+
 ## Add New Order [/orders/addorder]
 
 ### /orders/addorder [POST]
@@ -302,6 +340,8 @@ A city or district validation error rejects the entire request, so zero orders a
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
+| dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
 | allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
@@ -340,6 +380,7 @@ A city or district validation error rejects the entire request, so zero orders a
     "currency_code":"EGP",
     "require_refrigerator": 0,
     "number_of_parcels": 5,
+    "order_size": "medium",
     "fragile": true,
     "allow_to_open": false,
     "building_no":"57",
@@ -370,7 +411,7 @@ A city or district validation error rejects the entire request, so zero orders a
 
 This API is used to create multiple pickup and delivery tasks at once.
 
-Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `data[]`.
+Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_open` in each applicable order in `data[]`.
 
 ### /orders/addmultipleorders [POST]
 
@@ -395,6 +436,8 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
+| dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
 | allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
@@ -435,6 +478,7 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
                     "currency_code":"EGP",
                     "require_refrigerator": 0,
                     "number_of_parcels": 5,
+                    "order_size": "small",
                     "building_no":"57",
                     "street_address":"250, Degla",
                     "district":"Degla",
@@ -463,6 +507,7 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
                     "currency_code":"EGP",
                     "require_refrigerator": 0,
                     "number_of_parcels": 5,
+                    "dimensions": "40*30*20",
                     "building_no":"8",
                     "street_address":"170, New Cairo",
                     "city": "Cairo",
@@ -508,7 +553,7 @@ Place `city`, `fragile`, and `allow_to_open` inside each applicable order in `da
 
 This API is used to create multiple service_type orders at once.
 
-Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[].data` for Delivery and Exchange, or inside the pickup and delivery objects at `orders[].data[]` for CRP.
+Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_open` in the order object at `orders[].data` for Delivery and Exchange, or inside the pickup and delivery objects at `orders[].data[]` for CRP.
 
 ### /orders/v2/addmultipleorders [POST]
 
@@ -533,6 +578,8 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
+| dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
 | allow_to_open | `Boolean` | Optional | Allows the recipient to open the package at delivery. |
 | building_no | `Text` | Optional | Building number for the customer |
@@ -574,6 +621,7 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "dimensions": { "length_cm": 40, "width_cm": 30, "height_cm": 20 },
         "fragile": true,
         "allow_to_open": false,
         "building_no": "8",
@@ -607,6 +655,7 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "order_size": "large",
         "building_no": "8",
         "street_address": "170, New Cairo",
         "district": "New Cairo",
@@ -638,6 +687,7 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
           "currency_code": "EGP",
           "require_refrigerator": 0,
           "number_of_parcels": 5,
+          "dimensions": "30 x 20 x 10",
           "building_no": "57",
           "street_address": "250, Degla",
           "city": "Cairo",
@@ -668,6 +718,7 @@ Place `city`, `fragile`, and `allow_to_open` inside the order object at `orders[
           "currency_code": "EGP",
           "require_refrigerator": 0,
           "number_of_parcels": 5,
+          "dimensions": "30 x 20 x 10",
           "building_no": "8",
           "street_address": "170, New Cairo",
           "city": "Cairo",
@@ -730,6 +781,8 @@ Update order details.<br/>
 
 The order retains the `city`, `fragile`, and `allow_to_open` values set at creation. This endpoint ignores those fields in the request.
 
+> **To keep the package measurements**, resend either `order_size` or `dimensions`, even when changing only the address or another field. Omitting both can clear the saved measurements. Sending explicit `dimensions` replaces any previous size preset.
+
 | Field Name | Value | Required | Description |
 |------------|-------|----------|-------------|
 | api_token | `Hashed Key From YFS` | Required | Access token authorized to access the API library. Provided from YFS. |
@@ -750,6 +803,8 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
+| dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | building_no | `Text` | Optional | Building number for the customer |
 | street_address | `Text` | Required | Street address of the customer |
 | district | `Text` | Required | District of the customer |
@@ -784,6 +839,7 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
     "currency_code":"EGP",
     "require_refrigerator": 0,
     "number_of_parcels": 5,
+    "dimensions": "40.5*30*20",
     "building_no":"57",
     "street_address":"250, Degla",
     "district":"Degla",
@@ -797,43 +853,40 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
 }
 ```
 
-**Response 201 (application/json)**
+**Response 200 (application/json, excerpt)**
 
 ```js
 {
-    "status": "success",
     "msg": "Order Updated successfully.",
-    "data": [
-        {
-            "api_token":"fe7dce957a527e9c7b91f00bd697fade91a02bf0389544568b27950240478404",
-            "id":125407739,
-            "orderid":"SYS0001",
-            "order_date":"2020-11-15 14:00:00",
-            "order_type": 1,
-            "transport_type": 2,
-            "barcode": "OR3FEZST",
-            "eng_name":"Ahmed Hassan",
-            "ar_name":"أحمد حسن",
-            "mobile":"+201001434441",
-            "phone":"0222551986",
-            "email":"email@yfs.com",
-            "latitude":"30.0203254",
-            "longitude":"31.492839",
-            "total_amount": 265.5,
-            "currency_code":"EGP",
-            "require_refrigerator": 0,
-            "number_of_parcels": 5,
-            "building_no":"57",
-            "street_address":"250, Degla",
-            "district":"Degla",
-            "landmark":"Behind Grand mall",
-            "area":"Maadi",
-            "notes":"Next to Alwaffa bank",
-            "agent_id":48253,
-            "agent_mobile": "+201001585897",
-            "shop_key":"ZY-187"
-        }
-    ]
+    "data": {
+        "id": 125407739,
+        "orderid": "SYS0001",
+        "order_date": "2020-11-15 14:00:00",
+        "order_type": "Delivery",
+        "eng_name": "Ahmed Hassan",
+        "ar_name": "أحمد حسن",
+        "mobile": "+201001434441",
+        "phone": "0222551986",
+        "email": "email@yfs.com",
+        "latitude": "30.0203254",
+        "longitude": "31.492839",
+        "total_amount": 265.5,
+        "currency_code": "EGP",
+        "require_refrigerator": 0,
+        "number_of_parcels": 5,
+        "order_size": null,
+        "dimensions": {
+            "length_cm": 40.5,
+            "width_cm": 30,
+            "height_cm": 20
+        },
+        "building_no": "57",
+        "street_address": "250, Degla",
+        "district": "Degla",
+        "landmark": "Behind Grand mall",
+        "area": "Maadi",
+        "notes": "Next to Alwaffa bank"
+    }
 }
 ```
 
@@ -882,45 +935,43 @@ Order details from `/orders/orderdetails`, `/orders/orderdetails_by_ids`, and `/
 }
 ```
 
-**Response 201 (application/json)**
+**Response 200 (application/json, excerpt)**
 
 ```js
 {
     "status": "success",
-    "data": [
-        {
-            "api_token":"fe7dce957a527e9c7b91f00bd697fade91a02bf0389544568b27950240478404",
-            "id":125407739,
-            "orderid":"SYS0001",
-            "order_date":"2020-11-15 14:00:00",
-            "order_type": 1,
-            "transport_type": 2,
-            "barcode": "OR3FEZST",
-            "eng_name":"Ahmed Hassan",
-            "ar_name":"أحمد حسن",
-            "mobile":"+201001434441",
-            "phone":"0222551986",
-            "email":"email@yfs.com",
-            "latitude":"30.0203254",
-            "longitude":"31.492839",
-            "total_amount": 265.5,
-            "currency_code":"EGP",
-            "require_refrigerator": 0,
-            "number_of_parcels": 5,
-            "fragile": true,
-            "allow_to_open": false,
-            "building_no":"57",
-            "street_address":"250, Degla",
-            "district":"Degla",
-            "landmark":"Behind Grand mall",
-            "area":"Maadi",
-            "notes":"Next to Alwaffa bank",
-            "agent_id":48253,
-            "agent_mobile": "+201001585897",
-            "shop_key":"ZY-187",
-            "tracking_link": "https://tracking.yallafelsekka.com/0cSGca166"
-        }
-    ]
+    "data": {
+        "id": 125407739,
+        "orderid": "SYS0001",
+        "order_date": "2020-11-15 14:00:00",
+        "order_type": "Delivery",
+        "eng_name": "Ahmed Hassan",
+        "ar_name": "أحمد حسن",
+        "mobile": "+201001434441",
+        "phone": "0222551986",
+        "email": "email@yfs.com",
+        "latitude": "30.0203254",
+        "longitude": "31.492839",
+        "total_amount": 265.5,
+        "currency_code": "EGP",
+        "require_refrigerator": 0,
+        "number_of_parcels": 5,
+        "order_size": null,
+        "dimensions": {
+            "length_cm": 40.5,
+            "width_cm": 30,
+            "height_cm": 20
+        },
+        "fragile": true,
+        "allow_to_open": false,
+        "building_no": "57",
+        "street_address": "250, Degla",
+        "district": "Degla",
+        "landmark": "Behind Grand mall",
+        "area": "Maadi",
+        "notes": "Next to Alwaffa bank",
+        "tracking_link": "https://tracking.yallafelsekka.com/0cSGca166"
+    }
 }
 ```
 
