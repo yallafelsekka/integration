@@ -308,7 +308,7 @@ For a CRP, the pickup and delivery share the same measurements. Specify the size
 | HTTP status | Example `msg` | How to correct the request |
 |---|---|---|
 | `400` | `order_size must be small, medium, or large.` | Use a supported size or provide exact measurements. |
-| `400` | `Dimensions are not configured for order size medium on this account.` | Check the account selected by `shop_key` or send `dimensions`. |
+| `400` | `Dimensions are not configured for order size medium on this account.` | Contact the YFS team and provide the length, width, and height in centimeters for each size (`small`, `medium`, and `large`). The YFS team will configure these sizes for your account. |
 | `400` | `dimensions must use X*Y*Z in cm, with each value no greater than 9999.` | Check all three values and the field names or separators. |
 
 ---
