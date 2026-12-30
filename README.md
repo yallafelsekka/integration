@@ -926,13 +926,6 @@ Retrive the order details using the Order ID.
 
 Order details from `/orders/orderdetails`, `/orders/orderdetails_by_ids`, and `/orders/list` return `fragile` and `allow_to_open` as `true`, `false`, or `null`.
 
-These endpoints also return [order size and dimensions](#order-size-and-dimensions).
-
-- `order_size` is the preset name or `null`. After an update, the name can be `null` even when measurements are available.
-- `dimensions` is an object with `length_cm`, `width_cm`, and `height_cm`, even if you sent a string. It is `null` when measurements are unavailable.
-
-A response can contain both a preset and its measurements. When reusing the data in a request, send only one of the two fields.
-
 **Request (application/json)**
 
 ```js
