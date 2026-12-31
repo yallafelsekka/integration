@@ -86,6 +86,7 @@ The pickup and delivery share the same [order size and dimensions](#order-size-a
       "currency_code": "EGP",
       "require_refrigerator": 0,
       "number_of_parcels": 5,
+      "input_weight": 2.5,
       "building_no": "57",
       "street_address": "250, Degla",
       "district": "Degla",
@@ -113,6 +114,7 @@ The pickup and delivery share the same [order size and dimensions](#order-size-a
       "currency_code": "EGP",
       "require_refrigerator": 0,
       "number_of_parcels": 5,
+      "input_weight": 2.5,
       "building_no": "8",
       "street_address": "170, New Cairo",
       "district": "New Cairo",
@@ -340,6 +342,7 @@ For a CRP, the pickup and delivery share the same measurements. Specify the size
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| input_weight | `Number` | Optional | Weight in kilograms (kg). Use a value greater than 0. Decimals are allowed. |
 | order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
 | dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
@@ -380,6 +383,7 @@ For a CRP, the pickup and delivery share the same measurements. Specify the size
     "currency_code":"EGP",
     "require_refrigerator": 0,
     "number_of_parcels": 5,
+    "input_weight": 2.5,
     "order_size": "medium",
     "fragile": true,
     "allow_to_open": false,
@@ -436,6 +440,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| input_weight | `Number` | Optional | Weight in kilograms (kg). Use a value greater than 0. Decimals are allowed. |
 | order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
 | dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
@@ -478,6 +483,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
                     "currency_code":"EGP",
                     "require_refrigerator": 0,
                     "number_of_parcels": 5,
+                    "input_weight": 2.5,
                     "order_size": "small",
                     "building_no":"57",
                     "street_address":"250, Degla",
@@ -507,6 +513,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
                     "currency_code":"EGP",
                     "require_refrigerator": 0,
                     "number_of_parcels": 5,
+                    "input_weight": 2.5,
                     "dimensions": "40*30*20",
                     "building_no":"8",
                     "street_address":"170, New Cairo",
@@ -578,6 +585,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| input_weight | `Number` | Optional | Weight in kilograms (kg). Use a value greater than 0. Decimals are allowed. |
 | order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
 | dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | fragile | `Boolean` | Optional | Marks the shipment as requiring fragile handling. |
@@ -621,6 +629,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "input_weight": 2.5,
         "dimensions": { "length_cm": 40, "width_cm": 30, "height_cm": 20 },
         "fragile": true,
         "allow_to_open": false,
@@ -655,6 +664,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "input_weight": 2.5,
         "order_size": "large",
         "building_no": "8",
         "street_address": "170, New Cairo",
@@ -687,6 +697,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
           "currency_code": "EGP",
           "require_refrigerator": 0,
           "number_of_parcels": 5,
+          "input_weight": 2.5,
           "dimensions": "30 x 20 x 10",
           "building_no": "57",
           "street_address": "250, Degla",
@@ -718,6 +729,7 @@ Place `order_size` or `dimensions` alongside `city`, `fragile`, and `allow_to_op
           "currency_code": "EGP",
           "require_refrigerator": 0,
           "number_of_parcels": 5,
+          "input_weight": 2.5,
           "dimensions": "30 x 20 x 10",
           "building_no": "8",
           "street_address": "170, New Cairo",
@@ -803,6 +815,7 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
 | currency_code | `String` | Optional | Currency of amount to be collected. Default (EGP) |
 | require_refrigerator | `Boolean` | Optional | If the package requires special cooling conditions, Default 0 |
 | number_of_parcels | `Integer` | Optional | 1 (Default) |
+| input_weight | `Number` | Optional | Weight in kilograms (kg). Use a value greater than 0. Decimals are allowed. |
 | order_size | `String` | Optional | Account size preset. Use `small`, `medium`, or `large`. Omit `dimensions` when using a preset. |
 | dimensions | `Object` or `String` | Optional | Length, width, and height in cm. Use this instead of `order_size`. See [formats and limits](#order-size-and-dimensions). |
 | building_no | `Text` | Optional | Building number for the customer |
@@ -839,6 +852,7 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
     "currency_code":"EGP",
     "require_refrigerator": 0,
     "number_of_parcels": 5,
+    "input_weight": 2.5,
     "dimensions": "40.5*30*20",
     "building_no":"57",
     "street_address":"250, Degla",
@@ -874,6 +888,7 @@ The order retains the `city`, `fragile`, and `allow_to_open` values set at creat
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "input_weight": 2.5,
         "order_size": null,
         "dimensions": {
             "length_cm": 40.5,
@@ -956,6 +971,7 @@ Order details from `/orders/orderdetails`, `/orders/orderdetails_by_ids`, and `/
         "currency_code": "EGP",
         "require_refrigerator": 0,
         "number_of_parcels": 5,
+        "input_weight": 2.5,
         "order_size": null,
         "dimensions": {
             "length_cm": 40.5,
